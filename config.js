@@ -1,4 +1,9 @@
 // ============ EDIT THESE ============
+// Link shown in the "share" dialog after someone votes.
+// Leave empty to use this site's own address.
+export const SHARE_URL = "https://voters-alpha.vercel.app/";
+export const SHARE_TEXT = "who you with? 👀 vote here:";
+
 // Photos go in public/images/, sounds in public/audio/.
 export const PEOPLE = {
   L: {

@@ -187,6 +187,52 @@ h1 mark::before{ /* marker swipe behind the word */
 .burst{position:fixed;pointer-events:none;font-size:26px;z-index:9;animation:fly .9s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
 
+/* ---------- share ---------- */
+.share-btn{
+  display:block;margin:12px auto 0;cursor:pointer;
+  background:var(--hi);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;
+  box-shadow:3px 3px 0 var(--ink);padding:8px 16px 7px;
+  font-family:var(--f-display);font-size:17px;text-transform:uppercase;letter-spacing:.02em;
+}
+.share-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+dialog.share{
+  margin:auto;padding:0;border:0;background:none;color:var(--ink);
+  width:min(92vw,380px);overflow:visible;
+}
+dialog.share::backdrop{background:rgba(17,17,17,.55)}
+dialog.share[open]{animation:pop .3s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.85) rotate(-3deg);opacity:0}}
+.share-in{
+  position:relative;background:#fff;border:3px solid var(--ink);border-radius:10px;
+  box-shadow:7px 7px 0 var(--ink);padding:20px 18px 18px;transform:rotate(-1deg);
+}
+.share-in h2{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:34px;line-height:1}
+.share-in p{font-family:var(--f-marker);font-size:17px;margin:6px 0 14px}
+.share-x{
+  position:absolute;top:8px;right:8px;width:34px;height:34px;cursor:pointer;
+  background:none;border:2px solid var(--ink);border-radius:50%;font-size:15px;font-weight:700;color:var(--ink);
+}
+.share-link{display:flex;border:2.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.share-link input{
+  flex:1;min-width:0;border:0;padding:11px 10px;font:700 14px var(--f-body),system-ui,sans-serif;
+  background:#f6f2e9;color:var(--ink);outline:none;
+}
+.share-link button{
+  border:0;border-left:2.5px solid var(--ink);background:var(--l);color:var(--ink);cursor:pointer;
+  padding:0 16px;font-family:var(--f-display);font-size:17px;text-transform:uppercase;min-width:96px;
+}
+.share-link button.ok{background:var(--hi)}
+.share-row{display:flex;gap:8px;margin-top:10px}
+.share-row > *{
+  flex:1;text-align:center;cursor:pointer;text-decoration:none;color:var(--ink);
+  border:2.5px solid var(--ink);border-radius:8px;box-shadow:3px 3px 0 var(--ink);
+  padding:9px 6px 8px;font:700 14px var(--f-body),system-ui,sans-serif;background:#fff;
+}
+.share-row > :first-child{background:var(--r)}
+.share-row > *:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
 @media (prefers-reduced-motion:reduce){
   .ticker .track,.vs,.kicker .dot{animation:none}
+  dialog.share[open]{animation:none}
 }

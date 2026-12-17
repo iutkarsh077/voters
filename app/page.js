@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PEOPLE } from "@/config";
+import { PEOPLE, SHARE_URL, SHARE_TEXT } from "@/config";
 import { getFingerprint } from "@/lib/fingerprint";
 
 const SIDES = ["L", "R"];
@@ -14,6 +14,10 @@ export default function Home() {
   const [imgOk, setImgOk] = useState({ L: false, R: false });
   const [toastMsg, setToastMsg] = useState("");
   const [pop, setPop] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const [canShare, setCanShare] = useState(false);
+  const shareDlg = useRef(null);
+  const shareUrl = useRef(SHARE_URL);
 
   const fp = useRef(null);
   const audio = useRef({});
@@ -34,6 +38,9 @@ export default function Home() {
       img.onload = () => setImgOk((o) => ({ ...o, [s]: true }));
       img.src = PEOPLE[s].image;
     }
+
+    if (!shareUrl.current) shareUrl.current = window.location.origin + "/";
+    setCanShare(typeof navigator.share === "function");
 
     fp.current = getFingerprint();
     fetch("/api/status", {
@@ -57,6 +64,35 @@ export default function Home() {
     setToastMsg(msg);
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToastMsg(""), 2200);
+  }
+
+  function openShare() {
+    setCopied(false);
+    shareDlg.current?.showModal();
+  }
+
+  async function copyLink() {
+    const url = shareUrl.current;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // Older/in-app browsers: copy via a hidden, selected text field.
+      const t = document.createElement("textarea");
+      t.value = url;
+      t.setAttribute("readonly", "");
+      t.style.position = "fixed";
+      t.style.opacity = "0";
+      document.body.appendChild(t);
+      t.select();
+      try { document.execCommand("copy"); } catch {}
+      t.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  function nativeShare() {
+    navigator.share?.({ title: "WHO YOU WITH?", text: SHARE_TEXT, url: shareUrl.current }).catch(() => {});
   }
 
   // Must run synchronously inside the tap, before any await, or phones block it.
@@ -119,6 +155,8 @@ export default function Home() {
         burst(el, side);
         navigator.vibrate?.(30);
         toast(`+1 for ${PEOPLE[side].name} 🫡`);
+        // Let the stamp + emoji burst land before the dialog covers them.
+        setTimeout(openShare, 1100);
       } else if (r.status === 409) {
         setVotedFor(d.votedFor);
         toast(`nice try 💀 this device already voted${d.votedFor ? ` for ${PEOPLE[d.votedFor].name}` : ""}`);
@@ -202,6 +240,11 @@ export default function Home() {
           <p className="hint">
             {!ready ? "loading…" : votedFor ? "tap the names to replay the sound" : "choose wisely. no takebacks 👀"}
           </p>
+          {votedFor && (
+            <button className="share-btn" onClick={openShare}>
+              share the poll 📣
+            </button>
+          )}
         </div>
 
         <section className="score">
@@ -217,6 +260,47 @@ export default function Home() {
         <p className="foot">1 phone = 1 vote. we checked. 🫵</p>
 
         <div className={`toast ${toastMsg ? "show" : ""}`}>{toastMsg}</div>
+
+        <dialog
+          ref={shareDlg}
+          className="share"
+          aria-labelledby="share-title"
+          onClick={(e) => e.target === e.currentTarget && shareDlg.current.close()}
+        >
+          <div className="share-in">
+            <button className="share-x" onClick={() => shareDlg.current.close()} aria-label="Close">✕</button>
+            <h2 id="share-title">vote locked 🔒</h2>
+            <p>now drag ur friends into this 👇</p>
+            <div className="share-link">
+              <input
+                readOnly
+                value={shareUrl.current || SHARE_URL}
+                onFocus={(e) => e.target.select()}
+                aria-label="Poll link"
+              />
+              <button onClick={copyLink} className={copied ? "ok" : ""}>
+                {copied ? "copied ✓" : "copy"}
+              </button>
+            </div>
+            <div className="share-row">
+              {canShare && <button onClick={nativeShare}>share…</button>}
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${shareUrl.current || SHARE_URL}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                WhatsApp
+              </a>
+              <a
+                href={`https://x.com/intent/post?text=${encodeURIComponent(SHARE_TEXT)}&url=${encodeURIComponent(shareUrl.current || SHARE_URL)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                X
+              </a>
+            </div>
+          </div>
+        </dialog>
       </main>
     </>
   );
